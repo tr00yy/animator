@@ -1,0 +1,610 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* ── Modes ─────────────────────────────────────────────────────────────── */
+
+/* The strip down the left edge that switches between modes. */
+.mode-strip {
+  width: 76px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 6px;
+  background: #0b0b18;
+  border-right: 1px solid #3a3a5e;
+}
+.mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 2px;
+  background: transparent;
+  color: #8a8aaa;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.mode-btn:hover { background: #1a1a33; color: #d4c5a0; }
+.mode-btn.active {
+  background: #2a2a4a;
+  border-color: #4a4a8a;
+  color: #e8d8b0;
+}
+.mode-icon { font-size: 20px; line-height: 1; height: 20px; display: flex; align-items: center; }
+.mode-label { font-size: 11px; line-height: 1.2; text-align: center; }
+
+/* Only the open mode's panes show. The others stay in the page (see view). */
+.draw-mode { display: flex; flex: 1; min-width: 0; }
+.app:not(.mode-animator) .code-col,
+.app:not(.mode-animator) .canvas-area,
+.app:not(.mode-draw) .draw-mode,
+.app:not(.mode-circle-game) .circle-game-mode { display: none; }
+
+/* Draw mode's toolbar column, where the code column is in Animator mode. */
+.tool-col {
+  width: 220px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The main pane of a mode other than Animator. */
+.mode-area {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+}
+
+/* ── Draw mode ─────────────────────────────────────────────────────────── */
+
+/* The square the picture's canvas fits, inset from the pane's edges. */
+.paint-stage {
+  position: absolute;
+  inset: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+.paint-canvas {
+  cursor: crosshair;
+  touch-action: none;
+  box-shadow: 0 0 0 1px #3a3a5e, 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px;
+  overflow-y: auto;
+}
+.tool-section { display: flex; flex-direction: column; gap: 8px; }
+.tool-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tool-row { display: flex; align-items: center; gap: 8px; }
+.tool-row input[type="range"] { flex: 1; min-width: 0; accent-color: #b8a888; }
+.tool-value {
+  color: #e8d8b0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+
+.tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tool-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  background: #1a1a33;
+  color: #b8a888;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+}
+.tool-choice:hover { background: #2a2a4a; color: #e8d8b0; }
+.tool-choice.selected { background: #3a3a6a; border-color: #8a8aca; color: #e8d8b0; }
+.tool-icon { font-size: 16px; line-height: 1.2; height: 1.2em; display: flex; align-items: center; }
+.tool-checks { display: flex; flex-direction: column; gap: 6px; }
+.tool-checks:empty { display: none; }
+.tool-check { display: flex; align-items: center; gap: 6px; white-space: nowrap; color: #b8a888; font-size: 12px; cursor: pointer; }
+.tool-check input { accent-color: #b8a888; }
+.tool-label { color: #b8a888; font-size: 12px; }
+.tool-hint:empty { display: none; }
+.tool-hint { color: #6a7a8a; font-size: 11px; }
+
+.picture-name {
+  color: #e8d8b0;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picture-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.export-panel { display: flex; flex-direction: column; gap: 6px; }
+.open-menu { position: relative; display: flex; }
+/* The Open menu's list spans both columns of the button grid, under the Open
+   button (which is in the first column). */
+.manage-list.open-list { width: calc(200% + 6px); min-width: 0; }
+/* Rows whose name is a button (the Open menu) look like the plain ones. */
+button.manage-name, .manage-new {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.manage-new {
+  width: 100%;
+  padding: 6px 4px;
+  margin-bottom: 4px;
+  color: #e8d8b0;
+  font-family: inherit;
+  font-size: 12px;
+}
+.manage-row.current .manage-name { color: #fff4d6; font-weight: 600; }
+.picture-status { color: #8a9aaa; font-size: 11px; }
+
+.export-size { flex: 1; display: flex; align-items: center; gap: 6px; color: #b8a888; font-size: 12px; }
+.export-size input {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  background: #0d0d1a;
+  color: #e8d8b0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+/* A two-way switch, like PNG / JPG. */
+.segmented { display: flex; border: 1px solid #4a4a8a; border-radius: 4px; overflow: hidden; }
+.segment {
+  flex: 1;
+  padding: 6px 8px;
+  background: #1a1a33;
+  color: #8a8aaa;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+}
+.segment + .segment { border-left: 1px solid #4a4a8a; }
+.segment.selected { background: #3a3a6a; color: #e8d8b0; }
+.tool-btn.primary { background: #4a4a8a; border-color: #8a8aca; color: #fff4d6; }
+.tool-btn.primary:hover { background: #5a5aa0; }
+
+.preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+.swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.swatch {
+  aspect-ratio: 1;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.swatch.selected { outline: 2px solid #e8d8b0; outline-offset: 1px; }
+
+.color-picker { cursor: pointer; }
+.color-picker input[type="color"] {
+  width: 32px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.tool-btn {
+  flex: 1;
+  padding: 6px 8px;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+}
+.tool-btn:hover:not(:disabled) { background: #3a3a5e; }
+.tool-btn.selected { background: #3a3a6a; border-color: #8a8aca; color: #e8d8b0; }
+.tool-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* ── Circle Game ───────────────────────────────────────────────────────── */
+
+.circle-game {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  gap: 12px;
+}
+.circle-scoreboard { text-align: center; }
+.circle-score {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 44px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.circle-note { color: #8a8aca; font-size: 13px; min-height: 1.3em; }
+/* The square the game's canvas fits, below the scores. */
+.circle-stage {
+  flex: 1;
+  min-height: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+.circle-canvas {
+  cursor: crosshair;
+  touch-action: none;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px #3a3a5e;
+}
+
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #0a0a14;
+}
+
+/* The controls bar along the top of the pane. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px 24px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #2a2a4a;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .controls { padding-left: 56px; }
+
+/* The drawing menu and its delete button sit at the left of the controls bar. */
+.drawing-tools {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+}
+.drawing-tools .icon-btn { padding: 4px 6px; font-size: 15px; }
+
+/* The list of your drawings to delete, dropping down below the menu. */
+.manage-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  min-width: 220px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 8px;
+  background: #1a1a33;
+  border: 1px solid #4a4a8a;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.manage-list ul { list-style: none; }
+.manage-title {
+  padding: 2px 4px 6px;
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.manage-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 4px;
+}
+.manage-row:hover { background: #2a2a4a; }
+.manage-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #e8d8b0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+.manage-delete {
+  width: 22px;
+  height: 22px;
+  background: transparent;
+  color: #b8a888;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+}
+.manage-delete:hover { background: #4a2030; border-color: #a04050; color: #ffb4bc; }
+.manage-empty { padding: 4px; color: #6a7a8a; font-size: 12px; }
+/* Covers the page behind an open list, so a click anywhere else closes it. */
+.backdrop { position: fixed; inset: 0; z-index: 25; }
+.drawing-select {
+  background: #2a2a4a;
+  color: #e8d8b0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+.drawing-select:hover { background: #3a3a5e; }
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+.slider-label { color: #8a8aca; }
+.slider input { width: 120px; accent-color: #b8a888; }
+.slider-value { min-width: 4.5em; color: #e8d8b0; }
+
+/* The space below the controls, which the square canvas fits. */
+.canvas-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  position: relative;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* The Equations toggle, lit while its panel is open. */
+.equations-btn.active { background: #4a4a8a; border-color: #8a8aca; color: #fff4d6; }
+
+/* The Desmos equations, over the right side of the canvas. */
+.equations-panel {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 15;
+  width: min(440px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: rgba(20, 20, 40, 0.96);
+  border: 1px solid #4a4a8a;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.equations-header { display: flex; align-items: center; gap: 8px; }
+.equations-title {
+  flex: 1;
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 15px;
+}
+.equations-header a.icon-btn { text-decoration: none; }
+.equations-help { color: #8a9aaa; font-size: 12px; line-height: 1.4; }
+.equations-warning { color: #f0c674; }
+.equations-text {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+  padding: 8px;
+  background: #0d0d1a;
+  color: #cfe3ff;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre;
+  overflow: auto;
+}
+
+/* The code's parse or evaluation error, along the bottom of the pane. The last
+   drawing that worked stays visible above it. */
+.error-banner {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  padding: 8px 12px;
+  border: 1px solid #a04050;
+  border-radius: 4px;
+  background: rgba(60, 16, 24, 0.92);
+  color: #ffb4bc;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
